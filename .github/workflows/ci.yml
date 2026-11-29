@@ -14,27 +14,38 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Cache APT packages and Playwright/Chromium binaries
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache APT packages, pip packages and Playwright/Chromium binaries
         id: cache-all
         uses: actions/cache@v4
         with:
           path: |
             ~/.cache/apt-archives
+            ~/.cache/pip
             ~/.cache/ms-playwright
-          key: ${{ runner.os }}-ci-v1-${{ hashFiles('.github/workflows/ci.yml', 'tests/e2e_headless_browser_playback.sh') }}
+          key: ${{ runner.os }}-ci-v2-${{ hashFiles('.github/workflows/ci.yml', 'tests/e2e_headless_browser_playback.sh') }}
           restore-keys: |
-            ${{ runner.os }}-ci-v1-
+            ${{ runner.os }}-ci-v2-
 
       - name: Install lint, validation, NFS, media & browser dependencies
         run: |
           mkdir -p ~/.cache/apt-archives/partial ~/.cache/ms-playwright
           sudo rm -f /etc/apt/apt.conf.d/docker-clean
           sudo apt-get update
-          sudo apt-get install -y             -o Dir::Cache::archives="$HOME/.cache/apt-archives"             -o APT::Keep-Downloaded-Packages="true"             shellcheck python3-yaml nftables ffmpeg mpv nfs-common unfs3 e2fsprogs python3-playwright
+          sudo apt-get install -y \
+            -o Dir::Cache::archives="$HOME/.cache/apt-archives" \
+            -o APT::Keep-Downloaded-Packages="true" \
+            shellcheck python3-yaml python3-pip nftables ffmpeg mpv nfs-common nfs-kernel-server e2fsprogs xorriso
           sudo chown -R "$(id -u):$(id -g)" ~/.cache/apt-archives ~/.cache/ms-playwright
           rm -rf ~/.cache/apt-archives/partial ~/.cache/apt-archives/lock
+          python3 -m pip install --upgrade pip
+          python3 -m pip install playwright
           export PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"
-          playwright install chromium
+          playwright install --with-deps chromium
 
       - name: Run lint, Compose & host config tests
         run: make test
@@ -70,9 +81,9 @@ jobs:
           path: |
             dist/*.tar.gz
             dist/SHA256SUMS
+
       - name: Build & verify release ISO artifact and SHA-256 checksum
         run: |
           make iso
           sha256sum -c dist/*.iso.sha256
           test -s dist/*.iso
-
