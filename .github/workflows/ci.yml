@@ -66,10 +66,10 @@ jobs:
           REQUIRE_BROWSER_E2E: "1"
           E2E_VIDEO_DURATION_SEC: "5"
         run: |
-          sudo -E bash tests/e2e_5s_video_playback.sh
+          sudo -E env "PATH=$PATH" bash tests/e2e_5s_video_playback.sh
           bash tests/e2e_bittorrent_transfer.sh
-          sudo -E bash tests/test_torrent_3videos_index.sh
-          sudo -E bash tests/e2e_headless_browser_playback.sh
+          sudo -E env "PATH=$PATH" bash tests/test_torrent_3videos_index.sh
+          sudo -E env "PATH=$PATH" bash tests/e2e_headless_browser_playback.sh
 
       - name: Package release archive
         run: make package
@@ -87,4 +87,3 @@ jobs:
           make iso
           sha256sum -c dist/*.iso.sha256
           test -s dist/*.iso
-          
