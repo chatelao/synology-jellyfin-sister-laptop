@@ -87,3 +87,4 @@ jobs:
           make iso
           sha256sum -c dist/*.iso.sha256
           test -s dist/*.iso
+          
