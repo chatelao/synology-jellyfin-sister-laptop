@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache APT packages and Playwright/Chromium binaries
+        id: cache-all
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/apt-archives
+            ~/.cache/ms-playwright
+          key: ${{ runner.os }}-ci-v1-${{ hashFiles('.github/workflows/ci.yml', 'tests/e2e_headless_browser_playback.sh') }}
+          restore-keys: |
+            ${{ runner.os }}-ci-v1-
+
+      - name: Install lint, validation, NFS, media & browser dependencies
+        run: |
+          mkdir -p ~/.cache/apt-archives/partial ~/.cache/ms-playwright
+          sudo rm -f /etc/apt/apt.conf.d/docker-clean
+          sudo apt-get update
+          sudo apt-get install -y             -o Dir::Cache::archives="$HOME/.cache/apt-archives"             -o APT::Keep-Downloaded-Packages="true"             shellcheck python3-yaml nftables ffmpeg mpv nfs-common unfs3 e2fsprogs python3-playwright
+          sudo chown -R "$(id -u):$(id -g)" ~/.cache/apt-archives ~/.cache/ms-playwright
+          rm -rf ~/.cache/apt-archives/partial ~/.cache/apt-archives/lock
+          export PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"
+          playwright install chromium
+
+      - name: Run lint, Compose & host config tests
+        run: make test
+
+      - name: Validate Docker Compose v2 schemas
+        run: |
+          cp stacks/infra/.env.example stacks/infra/.env
+          cp stacks/media/.env.example stacks/media/.env
+          docker compose -f stacks/infra/compose.yaml config -q
+          docker compose -f stacks/media/compose.yaml config -q
+          rm -f stacks/infra/.env stacks/media/.env
+
+      - name: Run 5s video NFS, BitTorrent, 3-video index & headless browser E2E checks
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: "${{ runner.home }}/.cache/ms-playwright"
+          REQUIRE_E2E_VIDEO: "1"
+          REQUIRE_BT_E2E: "1"
+          REQUIRE_BROWSER_E2E: "1"
+          E2E_VIDEO_DURATION_SEC: "5"
+        run: |
+          sudo -E bash tests/e2e_5s_video_playback.sh
+          bash tests/e2e_bittorrent_transfer.sh
+          sudo -E bash tests/test_torrent_3videos_index.sh
+          sudo -E bash tests/e2e_headless_browser_playback.sh
+
+      - name: Package release archive
+        run: make package
+
+      - name: Upload CI archive artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: synology-jellyfin-sister-laptop-dist
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS
+      - name: Build & verify release ISO artifact and SHA-256 checksum
+        run: |
+          make iso
+          sha256sum -c dist/*.iso.sha256
+          test -s dist/*.iso
+
