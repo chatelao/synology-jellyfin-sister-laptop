@@ -1,0 +1,2 @@
+# Permanently disable USB autosuspend for Realtek RTL8153 USB 3.0 Gigabit Ethernet (r8152)
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="8153", ATTR{power/control}="on"

@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly rsync backup of /opt/stacks and /etc/cups to Synology DS211j
+After=network-online.target data.mount
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/backup-configs.sh
+Nice=15
+IOSchedulingClass=idle

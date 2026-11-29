@@ -1,0 +1,45 @@
+# Network, radio, dynamic CPU scaling & optical disc rip/stream configuration
+# for HP Pavilion 17-g111nz (P5N65EA#UUZ)
+#
+# WIFI_MODE:
+#   - "test" : Unblock Wi-Fi for initial setup/tests and optionally connect if
+#              WIFI_SSID & WIFI_PSK are provided (via wpa_supplicant if available).
+#   - "on"   : Keep Wi-Fi unblocked/active.
+#   - "off"  : Block Wi-Fi via rfkill (recommended once USB 3.0 GbE is verified).
+WIFI_MODE="test"
+WIFI_IFACE="wlan0"
+WIFI_SSID=""
+WIFI_PSK=""
+
+# ONBOARD_100M_MODE:
+#   - "auto"  : Leave onboard 10/100 Ethernet NIC in default/auto state (usable for initial tests/fallback).
+#   - "100m"  : Explicitly enforce 100 Mbps full duplex on onboard NIC (e.g. for initial tests/diagnostics).
+#   - "down"  : Bring onboard 100 Mbps NIC link down once USB 3.0 GbE is active.
+ONBOARD_100M_MODE="auto"
+
+# High-throughput Ethernet tuning (USB 3.0 GbE RTL8153 / 2.5GbE or GbE adapters)
+NIC_MTU="1500"
+NIC_RX_USECS="32"
+NIC_TX_USECS="32"
+
+# Dynamic CPU scaling (throttle low when idle with no torrent/streaming; full performance under load)
+# Note: bottom cover may be removed for improved cooling under sustained full load.
+DYNAMIC_LOAD_SCALE="1"
+IDLE_GOVERNOR="powersave"
+ACTIVE_GOVERNOR="performance"
+LOAD_HIGH_THRESHOLD="0.80"
+
+# Optical disc (DVD/CD) ripping & streaming options
+DISC_DEVICE="/dev/sr0"
+DISC_RIP_DIR="/data/media/discs"
+DISC_STREAM_PORT="8099"
+
+# Decryption & test-decryption helper configuration (including test/dev workflows)
+# DECRYPT_TEST_MODE:
+#   - "0" : Standard operation
+#   - "1" : Enable test/diagnostic decryption helpers & self-tests
+DECRYPT_TEST_MODE="0"
+DECRYPT_WORK_DIR="/tmp/decrypt-test"
+LUKS_MAPPER_NAME="test_crypt_vol"
+AGE_KEY_FILE=""
+GPG_HOME=""

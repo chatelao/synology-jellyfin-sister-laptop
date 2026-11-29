@@ -1,0 +1,6 @@
+# Hard NFSv3 mount for NAS (/srv/data) - NAS MUST be reachable at boot
+# Replace <NAS-IP> with the static LAN IP of the NAS (e.g. 192.168.1.10).
+# Host-agnostic /data layout ensures a replacement host (e.g. Wyse ThinClient or stronger laptop)
+# can mount the exact same /data share and immediately reuse media, torrents, and state:
+#   /data/media/{movies,tv}, /data/torrents/{movies,tv}, /data/state/{infra,media}, /data/backups/hosts/<host>
+<NAS-IP>:/srv/data /data nfs vers=3,rsize=65536,wsize=65536,noatime,_netdev 0 0

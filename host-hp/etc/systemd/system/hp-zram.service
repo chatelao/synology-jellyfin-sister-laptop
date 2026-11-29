@@ -1,0 +1,12 @@
+[Unit]
+Description=Configure 1024M 4-stream LZ4 zram0 swap (HP Pavilion 17-g111nz)
+DefaultDependencies=no
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/zram-setup.sh
+
+[Install]
+WantedBy=multi-user.target

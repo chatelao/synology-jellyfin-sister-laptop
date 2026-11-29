@@ -1,0 +1,7 @@
+[Unit]
+Description=Dynamic load-aware CPU scaling (powersave when idle, performance under load)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/hp-net-tune.sh

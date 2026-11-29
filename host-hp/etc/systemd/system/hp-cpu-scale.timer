@@ -1,0 +1,10 @@
+[Unit]
+Description=Poll load/streaming/torrent activity every 15s for CPU scaling
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=15s
+AccuracySec=2s
+
+[Install]
+WantedBy=timers.target

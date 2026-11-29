@@ -1,0 +1,40 @@
+# Infrastructure Stack (/opt/stacks/infra/compose.yaml)
+# NAS MUST be running at boot; /data is mounted via NFSv3.
+# Host-agnostic state paths under /data/state/infra/ allow seamless migration to another host.
+
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "8080:80/tcp"
+    environment:
+      TZ: "${TZ:-Europe/Zurich}"
+      FTLCONF_webserver_api_password: "${PIHOLE_PASSWORD:?PIHOLE_PASSWORD must be set in .env}"
+      FTLCONF_dns_listeningMode: "all"
+    volumes:
+      - /data/state/infra/pihole/etc-pihole:/etc/pihole
+    cap_add:
+      - NET_ADMIN
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: "${TZ:-Europe/Zurich}"
+    volumes:
+      - /data/state/infra/homeassistant/config:/config
+      - /etc/localtime:/etc/localtime:ro
+    deploy:
+      resources:
+        limits:
+          memory: 768M

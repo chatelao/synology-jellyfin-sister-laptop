@@ -1,0 +1,12 @@
+[Unit]
+Description=Disable EEE on RTL8153 USB 3.0 GbE and block Wi-Fi/BT radios
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/hp-net-tune.sh
+
+[Install]
+WantedBy=multi-user.target

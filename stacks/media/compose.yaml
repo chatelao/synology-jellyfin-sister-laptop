@@ -1,0 +1,147 @@
+# Media & Arr-Stack (/opt/stacks/media/compose.yaml)
+# NAS MUST be running at boot; /data is mounted via NFSv3.
+# Host-agnostic /data layout for effortless replacement with a Wyse ThinClient or stronger laptop:
+#   - /data/torrents & /data/media (same NFS share -> atomic moves & hardlinks)
+#   - /data/state/media/* (shared Arr & Gluetun state on NFS)
+# Keep Jellyfin /config & /cache and qBittorrent /config local to avoid SQLite/WAL lock & IOPS penalties over NFS.
+
+services:
+  jellyfin:
+    container_name: jellyfin
+    image: jellyfin/jellyfin:latest
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    group_add:
+      - "${RENDER_GID:-107}"
+    ports:
+      - "8096:8096/tcp"
+      - "7359:7359/udp"
+    environment:
+      TZ: "${TZ:-Europe/Zurich}"
+      JELLYFIN_PublishedServerUrl: "${JELLYFIN_URL:-}"
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - ./jellyfin/config:/config
+      - ./jellyfin/cache:/cache
+      - /data/media:/data/media:ro
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  gluetun:
+    container_name: gluetun
+    image: qmcgaw/gluetun:latest
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - "8081:8081/tcp"
+    environment:
+      TZ: "${TZ:-Europe/Zurich}"
+      VPN_SERVICE_PROVIDER: "${VPN_SERVICE_PROVIDER:?Set VPN_SERVICE_PROVIDER in .env}"
+      VPN_TYPE: "wireguard"
+      WIREGUARD_PRIVATE_KEY: "${WIREGUARD_PRIVATE_KEY:?Set WIREGUARD_PRIVATE_KEY in .env}"
+      WIREGUARD_ADDRESSES: "${WIREGUARD_ADDRESSES:-10.2.0.2/32}"
+      SERVER_COUNTRIES: "${SERVER_COUNTRIES:-Switzerland}"
+      FIREWALL_OUTBOUND_SUBNETS: "192.168.1.0/24"
+    volumes:
+      - /data/state/media/gluetun:/gluetun
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  qbittorrent:
+    container_name: qbittorrent
+    image: lscr.io/linuxserver/qbittorrent:latest
+    restart: unless-stopped
+    network_mode: "service:gluetun"
+    depends_on:
+      - gluetun
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-Europe/Zurich}"
+      WEBUI_PORT: "8081"
+    volumes:
+      - ./qbittorrent/config:/config
+      - /data/torrents:/data/torrents
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  prowlarr:
+    container_name: prowlarr
+    image: lscr.io/linuxserver/prowlarr:latest
+    restart: unless-stopped
+    ports:
+      - "9696:9696/tcp"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-Europe/Zurich}"
+    volumes:
+      - /data/state/media/prowlarr:/config
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  sonarr:
+    container_name: sonarr
+    image: lscr.io/linuxserver/sonarr:latest
+    restart: unless-stopped
+    ports:
+      - "8989:8989/tcp"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-Europe/Zurich}"
+    volumes:
+      - /data/state/media/sonarr:/config
+      - /data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  radarr:
+    container_name: radarr
+    image: lscr.io/linuxserver/radarr:latest
+    restart: unless-stopped
+    ports:
+      - "7878:7878/tcp"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-Europe/Zurich}"
+    volumes:
+      - /data/state/media/radarr:/config
+      - /data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  bazarr:
+    container_name: bazarr
+    image: lscr.io/linuxserver/bazarr:latest
+    restart: unless-stopped
+    ports:
+      - "6767:6767/tcp"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-Europe/Zurich}"
+    volumes:
+      - /data/state/media/bazarr:/config
+      - /data/media:/data/media
+    deploy:
+      resources:
+        limits:
+          memory: 256M
