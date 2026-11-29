@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install lint and validation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck python3-yaml nftables
+
+      - name: Run test suite and package release bundle
+        run: |
+          make test
+          make package
+          make iso
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: HOWTO.md
+          files: |
+            dist/*.tar.gz
+            dist/*.iso
+            dist/*.iso.sha256
+            dist/SHA256SUMS
