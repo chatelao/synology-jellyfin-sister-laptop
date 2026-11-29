@@ -2,7 +2,7 @@ VERSION := $(shell tr -d '[:space:]' < VERSION)
 DIST_DIR := dist
 ARCHIVE := $(DIST_DIR)/synology-jellyfin-sister-laptop-$(VERSION).tar.gz
 
-.PHONY: all lint validate test package clean
+.PHONY: all lint validate test package clean iso
 
 all: validate test
 
