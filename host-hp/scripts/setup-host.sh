@@ -17,7 +17,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends \
   ca-certificates curl gnupg ethtool rfkill rsync nfs-common nftables \
-  cups avahi-daemon printer-driver-brlaser \
+  cups avahi-daemon printer-driver-splix \
   firmware-iwlwifi wpasupplicant \
   vainfo intel-media-va-driver i965-va-driver \
   libdvdread8 gddrescue \

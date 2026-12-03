@@ -35,4 +35,4 @@ Anschließend:
    docker compose -f /opt/stacks/infra/compose.yaml up -d
    docker compose -f /opt/stacks/media/compose.yaml up -d
    ```
-4. Lokalen/Netzwerk-Drucker in CUPS (`https://<SERVER-IP>:631`) einrichten und freigeben (`cups-browsed` bleibt deaktiviert).
+4. Am NAS angeschlossenen **Samsung ML-1610** in CUPS (`https://<SERVER-IP>:631`) als Netzwerkdrucker (`AppSocket/HP JetDirect` → `socket://<NAS-IP>:9100`) mit dem Treiber `printer-driver-splix` (**Samsung ML-1610**) einrichten und freigeben (`cups-browsed` bleibt deaktiviert).

@@ -10,7 +10,7 @@ Abgeleitet aus der verifizierten Hardware-Baseline, dem `zram0`-Setup, der GRUB-
 | :--- | :--- | :--- | :--- |
 | **Basis-OS + `zram0`** | Bare-Metal Debian 12 (ohne GUI) + 1024 MB 4-Stream-LZ4 `zram0` | ~250 MB Basis-OS | `zram-setup.sh` (`vm.swappiness=100`, `vm.page-cluster=0`), GRUB-Blacklist, Lid-Switch ignoriert, RTL8153-USB-Autosuspend aus & EEE aus |
 | **Docker-Stack `infra`** | Bridge (`53/tcp+udp`, `8080:80`) / Host (`homeassistant`) | Pi-hole `256M`, Home Assistant `768M` | Pi-hole v6 (`FTLCONF_webserver_api_password`, `FTLCONF_dns_listeningMode: all`) & Home Assistant (`network_mode: host`) |
-| **Host nativ** | Debian-Host (`:631`, `:5353`, ohne `cups-browsed`) | ~40–60 MB | CUPS + Avahi (AirPrint/Mopria) mit `printer-driver-brlaser` |
+| **Host nativ** | Debian-Host (`:631`, `:5353`, ohne `cups-browsed`) | ~40–60 MB | CUPS + Avahi (AirPrint/Mopria) mit `printer-driver-splix` (Samsung ML-1610) |
 | **Docker-Stack `media`** | Bridge + Gluetun-WireGuard-Namespace | Jellyfin `1024M`, Gluetun `256M`, qBittorrent `512M`, Arr je `256M` | Jellyfin (`/dev/dri` QuickSync H.264), Gluetun (`VPN_TYPE=wireguard`, kein AES-NI auf 3825U), qBittorrent (`:8081` über `service:gluetun`), Prowlarr/Sonarr/Radarr/Bazarr, gemeinsames `/data`-Mount |
 
 ## Ableitung aus `five-second-browser-main`
