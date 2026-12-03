@@ -225,7 +225,7 @@ else
   fi
   t1="$(date +%s)"
   elapsed=$((t1 - t0))
-  echo "{"runner":"${BROWSER_BIN}-cli","elapsed_sec":${elapsed}}" > "$RESULT_JSON"
+  echo "{\"runner\":\"${BROWSER_BIN}-cli\",\"elapsed_sec\":${elapsed}}" > "$RESULT_JSON"
   echo "[BROWSER-E2E] Headless browser (${BROWSER_BIN}) playback session completed in ${elapsed}s."
 fi
 

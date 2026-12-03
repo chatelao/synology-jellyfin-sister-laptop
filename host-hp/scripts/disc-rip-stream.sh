@@ -32,7 +32,7 @@ case "$cmd" in
     echo "Device: ${DISC_DEVICE}"
     if [[ -b "$DISC_DEVICE" ]]; then
       echo "Block device present: yes"
-      command -v blkid >/dev/null 2>&1 && blkid "$DISC_DEVICE" 2>/dev/null || true
+      if command -v blkid >/dev/null 2>&1; then blkid "$DISC_DEVICE" 2>/dev/null || true; fi
     else
       echo "Block device present: no"
     fi

@@ -30,7 +30,7 @@ set_governor() {
   local target_gov="$1"
   [[ -n "$target_gov" ]] || return 0
   for gov in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
-    [[ -w "$gov" ]] && echo "$target_gov" > "$gov" 2>/dev/null || true
+    if [[ -w "$gov" ]]; then echo "$target_gov" > "$gov" 2>/dev/null || true; fi
   done
 }
 
