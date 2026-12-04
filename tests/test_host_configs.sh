@@ -9,7 +9,7 @@ zram_out="$(MOCK_MODE=1 bash "$ROOT_DIR/host-hp/scripts/zram-setup.sh")"
 net_out="$(MOCK_MODE=1 bash "$ROOT_DIR/host-hp/scripts/hp-net-tune.sh")"
 [[ "$net_out" == *"WIFI_MODE=test"* ]] && [[ "$net_out" == *"ONBOARD_100M_MODE=auto"* ]] && [[ "$net_out" == *"ethtool -K"* ]]
 
-bak_out="$(DRY_RUN=1 bash "$ROOT_DIR/host-hp/scripts/backup-configs.sh")"
+bak_out="$(DRY_RUN=1 LOCK_FILE="$(mktemp -u)" bash "$ROOT_DIR/host-hp/scripts/backup-configs.sh")"
 [[ "$bak_out" == *"dry-run mode"* ]]
 
 if grep -v "^[[:space:]]*#" "$ROOT_DIR/host-hp/etc/default/grub.d/99-hp-server.cfg" | grep -q "mitigations=off"; then
