@@ -60,7 +60,6 @@ jobs:
 
       - name: Run 5s video NFS, BitTorrent, 3-video index & headless browser E2E checks
         env:
-          PLAYWRIGHT_BROWSERS_PATH: "${{ runner.home }}/.cache/ms-playwright"
           REQUIRE_E2E_VIDEO: "1"
           REQUIRE_BT_E2E: "1"
           REQUIRE_BROWSER_E2E: "1"
@@ -69,7 +68,7 @@ jobs:
           sudo -E env "PATH=$PATH" bash tests/e2e_5s_video_playback.sh
           bash tests/e2e_bittorrent_transfer.sh
           sudo -E env "PATH=$PATH" bash tests/test_torrent_3videos_index.sh
-          sudo -E env "PATH=$PATH" bash tests/e2e_headless_browser_playback.sh
+          sudo -E env "PATH=$PATH" "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" bash tests/e2e_headless_browser_playback.sh
 
       - name: Package release archive
         run: make package
