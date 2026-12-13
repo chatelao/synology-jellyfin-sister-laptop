@@ -87,7 +87,7 @@ ffmpeg -hide_banner -loglevel error -y   -f lavfi -i "testsrc2=size=640x360:rate
 
 ffmpeg -hide_banner -loglevel error -y   -f lavfi -i "smptebars=size=720x576:rate=25:duration=${DURATION_SEC}"   -f lavfi -i "sine=frequency=660:sample_rate=48000:duration=${DURATION_SEC}"   -c:v mpeg2video -b:v 800k -c:a mp2 -b:a 128k "$V2"
 
-ffmpeg -hide_banner -loglevel error -y   -f lavfi -i "mandelbrot=size=640x360:rate=24:duration=${DURATION_SEC}"   -f lavfi -i "sine=frequency=880:sample_rate=48000:duration=${DURATION_SEC}"   -c:v libvpx-vp9 -b:v 600k -deadline realtime -cpu-used 4 -c:a libopus -b:a 96k "$V3"
+ffmpeg -hide_banner -loglevel error -y   -f lavfi -i "mandelbrot=size=640x360:rate=24"   -f lavfi -i "sine=frequency=880:sample_rate=48000:duration=${DURATION_SEC}"   -t "${DURATION_SEC}" -c:v libvpx-vp9 -b:v 600k -deadline realtime -cpu-used 4 -c:a libopus -b:a 96k "$V3"
 
 # 3. Check live qBittorrent / Gluetun endpoint if available, and stage all 3 videos into /data/torrents
 if python3 - "$QBIT_URL" <<'PY' 2>/dev/null
